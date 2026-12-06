@@ -29,9 +29,17 @@
 .work-prayer-banner{margin:8px clamp(12px,4vw,50px) 16px;padding:18px 22px;border:1px solid #f1d59e80;border-radius:22px;background:linear-gradient(110deg,#28453f,#385149 56%,#624b3c);display:flex;justify-content:space-between;align-items:center;gap:16px;box-shadow:0 10px 30px #0002}.work-prayer-banner[hidden]{display:none}.work-prayer-banner small{color:#f8d8a0;letter-spacing:.11em;font-size:10px;font-weight:800}.work-prayer-banner strong{display:block;font:normal clamp(18px,2vw,24px) Georgia,serif;margin-top:6px}.work-prayer-banner p{margin:6px 0 0;color:#eee9da;font-size:13px}.work-prayer-banner button{white-space:nowrap;flex-shrink:0}@media(max-width:680px){.work-prayer-banner{flex-direction:column;align-items:stretch;padding:16px}.work-prayer-banner button{width:100%}}
 .memorial-prayer-banner{background:linear-gradient(115deg,#334250,#51465e 57%,#66544c);border-color:#eddbb7a0}.memorial-prayer-banner strong{font-size:clamp(20px,2.35vw,26px)}.memorial-prayer-banner p{line-height:1.6}
 .daily-prayer-banner{background:linear-gradient(110deg,#344e52,#34615a 56%,#5b5441);border-color:#eddba480}.daily-prayer-banner strong{font-size:clamp(19px,2.2vw,27px)}
+
+/* Gentle Christmas snowfall — active through 25 December in Vietnam time */
+#christmasSnow{position:fixed;inset:0;z-index:25;overflow:hidden;pointer-events:none;contain:strict}
+#christmasSnow .snowflake{position:absolute;top:-12vh;left:var(--x);color:#fffdf4;opacity:var(--o);font-size:var(--s);line-height:1;text-shadow:0 1px 5px #dcecf5aa;animation:snowFall var(--d) linear var(--delay) infinite;will-change:transform}
+@keyframes snowFall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}100%{transform:translate3d(var(--drift),112vh,0) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#christmasSnow .snowflake{animation:none;top:var(--still-y);opacity:.48}}
+
 </style>
 </head>
 <body>
+<div id="christmasSnow" aria-hidden="true"></div>
 <div id="wrapper">
  <header>
   <a href="#" class="brand" id="brandLink" aria-label="Nhà thờ Kim Hải"><span class="emblem" aria-hidden="true">✝</span><span><strong>Nhà thờ Kim Hải</strong><span data-i18n="brandTag">A little place to pray together</span></span></a>
@@ -471,6 +479,33 @@ function updateSpecialWorkPrayer(){const vnDate=new Intl.DateTimeFormat('en-CA',
 $('workPrayerOpen').addEventListener('click',()=>{selectedPrayer='workToday';openDrawer('prayers')});
 $('prayersBtn').addEventListener('click',()=>openDrawer('prayers'));$('voiceBtn').addEventListener('click',()=>openDrawer('prayers'));$('candlesBtn').addEventListener('click',()=>openDrawer('candles'));$('intentionBtn').addEventListener('click',()=>openDrawer('intention'));$('scheduleBtn').addEventListener('click',()=>openDrawer('schedule'));$('massBtn').addEventListener('click',()=>openDrawer('mass'));$('closeDrawer').addEventListener('click',closeDrawer);$('backdrop').addEventListener('click',closeDrawer);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&currentPanel)closeDrawer()});
 $('flamesMini').setAttribute('opacity','1');
+
+function setChristmasSnow(){
+ const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const active=date>='2026-12-06'&&date<='2026-12-25';
+ const layer=$('christmasSnow');
+ if(!layer)return;
+ if(!active){layer.replaceChildren();layer.hidden=true;return}
+ layer.hidden=false;
+ if(layer.childElementCount)return;
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const count=reduced?14:34;
+ for(let i=0;i<count;i++){
+  const flake=document.createElement('span');
+  flake.className='snowflake';
+  flake.textContent=i%5===0?'✧':'❄';
+  flake.style.setProperty('--x',(Math.random()*100)+'%');
+  flake.style.setProperty('--s',(9+Math.random()*13)+'px');
+  flake.style.setProperty('--o',(0.28+Math.random()*0.55).toFixed(2));
+  flake.style.setProperty('--d',(reduced?0:11+Math.random()*17)+'s');
+  flake.style.setProperty('--delay',(-Math.random()*25)+'s');
+  flake.style.setProperty('--drift',(-45+Math.random()*90)+'px');
+  flake.style.setProperty('--still-y',(Math.random()*90)+'vh');
+  layer.appendChild(flake);
+ }
+}
+
+setChristmasSnow();setInterval(setChristmasSnow,5*60*1000);
 translate();loadMassSchedule();setInterval(updateClock,20000);setInterval(loadMassSchedule,30*60*1000);
 })();
 </script>
