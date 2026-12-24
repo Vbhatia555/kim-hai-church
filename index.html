@@ -424,11 +424,13 @@ const DAILY_THEMES=[
 ];
 function refreshDailyPrayer(){
  const n=vietnamNow(), vi=DAILY_THEMES[n.date-1].vi, en=DAILY_THEMES[n.date-1].en;
- PRAYERS.daily={vi:{title:'Lời cầu nguyện mỗi ngày · '+vi.title,body:'Lạy Chúa Giêsu,\n'+vi.body+'\nXin ở bên chúng con hôm nay và luôn mãi.\nAmen.'},en:{title:'Daily prayer · '+en.title,body:'Dear Lord Jesus,\n'+en.body+'\nStay with us today and always.\nAmen.'}};
- $('dailyPrayerEyebrow').textContent=lang==='vi'?'✝ LỜI CẦU NGUYỆN HÔM NAY · GIỜ VIỆT NAM':'✝ TODAY’S PRAYER · VIETNAM TIME';
- const selected=lang==='vi'?vi:en;
- $('dailyPrayerHeading').textContent=(lang==='vi'?'Ngày '+n.date+'/'+(n.month+1)+' · ':'Day '+n.date+' · ')+selected.title;
- $('dailyPrayerBlurb').textContent=lang==='vi'?'Mỗi ngày một lời cầu nguyện mới để mình cùng sẻ chia.':'A fresh prayer every day, to share together.';
+ const isChristmas=n.year===2026&&n.month===11&&n.date===25;
+ if(isChristmas){PRAYERS.daily=PRAYERS.christmasMass;}
+ else {PRAYERS.daily={vi:{title:'Lời cầu nguyện mỗi ngày · '+vi.title,body:'Lạy Chúa Giêsu,\n'+vi.body+'\nXin ở bên chúng con hôm nay và luôn mãi.\nAmen.'},en:{title:'Daily prayer · '+en.title,body:'Dear Lord Jesus,\n'+en.body+'\nStay with us today and always.\nAmen.'}};}
+ $('dailyPrayerEyebrow').textContent=isChristmas?(lang==='vi'?'✝ LỜI NGUYỆN GIÁNG SINH · 25/12/2026':'✝ CHRISTMAS DAY PRAYER · 25 DECEMBER 2026'):(lang==='vi'?'✝ LỜI CẦU NGUYỆN HÔM NAY · GIỜ VIỆT NAM':'✝ TODAY’S PRAYER · VIETNAM TIME');
+ const selected=isChristmas?PRAYERS.daily[lang]:(lang==='vi'?vi:en);
+ $('dailyPrayerHeading').textContent=isChristmas?selected.title:(lang==='vi'?'Ngày '+n.date+'/'+(n.month+1)+' · ':'Day '+n.date+' · ')+selected.title;
+ $('dailyPrayerBlurb').textContent=isChristmas?(lang==='vi'?'Cùng mừng Chúa Giêsu giáng sinh và cầu xin bình an cho mọi gia đình.':'Celebrate the birth of Jesus and pray for peace in every home.'):(lang==='vi'?'Mỗi ngày một lời cầu nguyện mới để mình cùng sẻ chia.':'A fresh prayer every day, to share together.');
  $('dailyPrayerOpen').textContent=lang==='vi'?'🙏 Cùng cầu nguyện':'🙏 Pray together';
 }
 $('dailyPrayerOpen').addEventListener('click',()=>{refreshDailyPrayer();selectedPrayer='daily';openDrawer('prayers');if(scene==='inside')moveTo('kneel')});
